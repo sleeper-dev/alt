@@ -243,7 +243,7 @@ export const MessageInput = ({ activeRoom }) => {
                 key={mentionUser.username}
                 type="button"
                 onClick={() => selectMention(mentionUser.username)}
-                className={`block w-full truncate px-3 py-2 text-left font-mono text-xs sm:text-sm ${
+                className={`block w-full cursor-pointer truncate px-3 py-2 text-left font-mono text-xs sm:text-sm ${
                   index === selectedMentionIndex
                     ? "bg-cyan-200"
                     : "hover:bg-cyan-50"
@@ -267,7 +267,7 @@ export const MessageInput = ({ activeRoom }) => {
 
         <button
           type="submit"
-          className="shrink-0 border-4 border-black/90 bg-[#6bf0ff] px-3 py-2 text-xs font-bold uppercase transition-transform hover:-translate-y-px sm:px-4 sm:text-sm"
+          className="shrink-0 cursor-pointer border-4 border-black/90 bg-[#6bf0ff] px-3 py-2 text-xs font-bold uppercase transition-transform hover:-translate-y-px sm:px-4 sm:text-sm"
         >
           Send
         </button>

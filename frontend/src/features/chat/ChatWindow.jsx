@@ -17,7 +17,7 @@ export const ChatWindow = ({ activeRoom, onOpenSidebar }) => {
 
           <button
             onClick={onOpenSidebar}
-            className="flex h-10 w-10 shrink-0 items-center justify-center border-2 border-black/90 bg-white text-lg lg:hidden"
+            className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center border-2 border-black/90 bg-white text-lg lg:hidden"
           >
             ☰
           </button>

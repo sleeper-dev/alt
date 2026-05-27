@@ -89,7 +89,7 @@ export const Register = () => {
           <button
             type="button"
             onClick={() => setShowPassword((s) => !s)}
-            className="absolute top-1/2 right-1 -translate-y-1/2 border-2 border-black/90 bg-white/80 px-2 py-1 text-[10px] font-semibold sm:text-xs"
+            className="absolute top-1/2 right-1 -translate-y-1/2 cursor-pointer border-2 border-black/90 bg-white/80 px-2 py-1 text-[10px] font-semibold sm:text-xs"
           >
             {showPassword ? "Hide" : "Show"}
           </button>

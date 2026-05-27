@@ -74,7 +74,7 @@ export const Sidebar = ({
 
         <button
           onClick={onCloseMobile}
-          className="flex h-9 w-9 items-center justify-center border-2 border-black/90 bg-white text-lg lg:hidden"
+          className="flex h-9 w-9 cursor-pointer items-center justify-center border-2 border-black/90 bg-white text-lg lg:hidden"
         >
           ✕
         </button>
@@ -112,7 +112,7 @@ export const Sidebar = ({
 
       <button
         onClick={onShowCreate}
-        className="mb-4 w-full border-2 border-black/90 bg-white px-3 py-2 text-xs font-bold uppercase transition-transform hover:-translate-y-px"
+        className="mb-4 w-full cursor-pointer border-2 border-black/90 bg-white px-3 py-2 text-xs font-bold uppercase transition-transform hover:-translate-y-px"
       >
         + Create Room
       </button>
@@ -156,7 +156,7 @@ export const Sidebar = ({
       <div className="mt-auto pt-4">
         <button
           onClick={logout}
-          className="w-full border-2 border-black/90 bg-white px-3 py-2 text-xs font-bold uppercase transition-transform hover:-translate-y-px"
+          className="w-full cursor-pointer border-2 border-black/90 bg-white px-3 py-2 text-xs font-bold uppercase transition-transform hover:-translate-y-px"
         >
           Logout
         </button>
@@ -180,7 +180,7 @@ export const Sidebar = ({
 
           <button
             onClick={handlePrivateJoin}
-            className="mt-4 w-full border-4 border-black/90 bg-[#6bf0ff] px-4 py-2 text-sm font-bold uppercase transition-transform hover:-translate-y-px"
+            className="mt-4 w-full cursor-pointer border-4 border-black/90 bg-[#6bf0ff] px-4 py-2 text-sm font-bold uppercase transition-transform hover:-translate-y-px"
           >
             Join
           </button>

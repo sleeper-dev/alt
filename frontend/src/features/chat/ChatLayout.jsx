@@ -71,7 +71,7 @@ export const ChatLayout = () => {
             className="w-full border-2 border-black/90 px-3 py-2 font-mono text-sm focus:outline-none"
           />
 
-          <label className="flex items-center gap-2 font-mono text-sm">
+          <label className="flex cursor-pointer items-center gap-2 font-mono text-sm">
             <input
               type="checkbox"
               checked={chat.isPrivate}
@@ -94,7 +94,7 @@ export const ChatLayout = () => {
             <button
               type="button"
               onClick={() => chat.setShowCreateModal(false)}
-              className="flex-1 border-2 border-black/90 bg-white px-3 py-2 text-sm font-bold"
+              className="flex-1 cursor-pointer border-2 border-black/90 bg-white px-3 py-2 text-sm font-bold transition-transform hover:-translate-y-px"
             >
               Cancel
             </button>
@@ -102,7 +102,7 @@ export const ChatLayout = () => {
             <button
               type="submit"
               disabled={chat.creating}
-              className="flex-1 border-4 border-black/90 bg-[#6bf0ff] px-3 py-2 text-sm font-bold uppercase disabled:opacity-50"
+              className="flex-1 cursor-pointer border-4 border-black/90 bg-[#6bf0ff] px-3 py-2 text-sm font-bold uppercase transition-transform hover:-translate-y-px disabled:opacity-50"
             >
               {chat.creating ? "Creating..." : "Create"}
             </button>
