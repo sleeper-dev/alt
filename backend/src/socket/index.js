@@ -8,12 +8,7 @@ import {
 } from "./message.socket.js";
 import { registerUserHandlers } from "./user.socket.js";
 import { leaveRoom } from "../modules/rooms/room.helper.js";
-import {
-  addUserConnection,
-  removeUserConnection,
-  removeUserFromRoom,
-  roomPresence,
-} from "./presence.js";
+import { addUserConnection, removeUserConnection } from "./presence.js";
 
 export const initSocket = (httpServer) => {
   const io = new Server(httpServer, {
@@ -64,13 +59,7 @@ export const initSocket = (httpServer) => {
     });
 
     socket.on("disconnect", async () => {
-      removeUserConnection(userId, socket.id);
-
-      for (const [roomName, users] of roomPresence.entries()) {
-        if (users.has(userId)) {
-          removeUserFromRoom(roomName, userId);
-        }
-      }
+      await removeUserConnection(userId, socket.id);
 
       for (const key of slowModeTracker.keys()) {
         if (key.endsWith(`:${socket.user._id}`)) {

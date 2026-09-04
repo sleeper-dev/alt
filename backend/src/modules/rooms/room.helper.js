@@ -1,6 +1,7 @@
 import {
   addUserToRoom,
   getRoomUsers,
+  removeUserFromRoom,
   roomPresence,
 } from "../../socket/presence.js";
 
@@ -9,6 +10,13 @@ import bcrypt from "bcrypt";
 export const joinRoom = async ({ io, socket, room, password = "" }) => {
   const normalized = room.name.toLowerCase().trim();
   const userId = socket.user._id.toString();
+
+  if (socket.currentRoom === normalized) {
+    return socket.emit("room:joined", {
+      room: normalized,
+      systemMessage: `Already in #${normalized}`,
+    });
+  }
 
   if (room.bannedUsers.some((id) => id.equals(socket.user._id))) {
     return socket.emit("room:join:error", "You are banned from this room");
@@ -28,14 +36,14 @@ export const joinRoom = async ({ io, socket, room, password = "" }) => {
     }
   }
 
-  if (socket.currentRoom && socket.currentRoom !== normalized) {
+  if (socket.currentRoom) {
     await leaveRoom(io, socket, socket.currentRoom);
   }
 
   socket.join(normalized);
   socket.currentRoom = normalized;
 
-  const wasAlreadyInRoom = roomPresence.get(normalized)?.has(userId);
+  const wasAlreadyInRoom = roomPresence.get(normalized)?.has(userId) ?? false;
 
   addUserToRoom(normalized, userId);
 
@@ -64,22 +72,16 @@ export const leaveRoom = async (io, socket, roomName) => {
 
   socket.leave(normalized);
 
-  const socketsInRoom = await io.in(normalized).fetchSockets();
-  const stillInRoom = socketsInRoom.some(
-    (s) => s.user._id.toString() === userId,
-  );
+  const room = roomPresence.get(normalized);
+  const wasInRoom = room?.has(userId) ?? false;
 
-  if (!stillInRoom) {
-    const usersSet = roomPresence.get(normalized);
+  if (wasInRoom) {
+    removeUserFromRoom(normalized, userId);
+  }
 
-    if (usersSet) {
-      usersSet.delete(userId);
+  const stillInRoom = roomPresence.get(normalized)?.has(userId) ?? false;
 
-      if (usersSet.size === 0) {
-        roomPresence.delete(normalized);
-      }
-    }
-
+  if (wasInRoom && !stillInRoom) {
     socket.to(normalized).emit("system:message", {
       roomName: normalized,
       content: `<-- ${socket.user.username} has left the room`,
@@ -90,15 +92,30 @@ export const leaveRoom = async (io, socket, roomName) => {
 
   await emitRoomUsers(io, normalized);
 
-  if (socket.currentRoom === normalized) socket.currentRoom = null;
-  if (socket.joinedRooms) socket.joinedRooms.delete(normalized);
+  if (socket.currentRoom === normalized) {
+    socket.currentRoom = null;
+  }
 
-  socket.emit("room:left", { room: normalized });
+  if (socket.joinedRooms) {
+    socket.joinedRooms.delete(normalized);
+  }
+
+  socket.emit("room:left", {
+    room: normalized,
+  });
 };
 
 export const emitRoomUsers = (io, roomName) => {
-  const userIds = roomPresence.get(roomName);
-  if (!userIds) return;
+  const room = roomPresence.get(roomName);
+
+  if (!room) {
+    io.to(roomName).emit("room:users", {
+      roomName,
+      users: [],
+    });
+
+    return;
+  }
 
   const users = getRoomUsers(roomName);
 

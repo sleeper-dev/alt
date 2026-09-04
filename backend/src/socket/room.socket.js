@@ -1,11 +1,5 @@
-import {
-  emitRoomUsers,
-  joinRoom,
-  leaveRoom,
-} from "../modules/rooms/room.helper.js";
+import { joinRoom, leaveRoom } from "../modules/rooms/room.helper.js";
 import { Room } from "../modules/rooms/room.model.js";
-import bcrypt from "bcrypt";
-import { addUserToRoom, roomPresence } from "./presence.js";
 
 export const registerRoomHandlers = (io, socket) => {
   socket.on("room:join", async ({ roomName, password }) => {
