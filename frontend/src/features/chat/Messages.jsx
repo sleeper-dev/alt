@@ -18,8 +18,12 @@ export const Messages = ({ activeRoom }) => {
   const [messages, setMessages] = useState([]);
   const [copiedBlock, setCopiedBlock] = useState(null);
 
+  const [hasMore, setHasMore] = useState(false);
+  const [loadingOlder, setLoadingOlder] = useState(false);
+
   const messagesEndRef = useRef(null);
   const initialLoadRef = useRef(true);
+  const loadingOlderRef = useRef(false);
 
   const copyCodeBlock = async (text, blockId) => {
     try {
@@ -38,11 +42,20 @@ export const Messages = ({ activeRoom }) => {
   useEffect(() => {
     if (!activeRoom || !socket) return;
 
+    let cancelled = false;
+
     const fetchMessages = async () => {
       try {
-        const { data } = await api.get(`/messages/${activeRoom.name}`);
+        const { data } = await api.get(`/messages/${activeRoom.name}`, {
+          params: {
+            limit: 50,
+          },
+        });
 
-        setMessages(data);
+        if (cancelled) return;
+
+        setMessages(data.messages);
+        setHasMore(data.hasMore);
       } catch (err) {
         console.error("Failed to fetch messages:", err);
       }
@@ -74,6 +87,8 @@ export const Messages = ({ activeRoom }) => {
     socket.on("system:message", handleSystemMessage);
 
     return () => {
+      cancelled = true;
+
       socket.off("message:new", handleNewMessage);
       socket.off("system:message", handleSystemMessage);
     };
@@ -82,7 +97,9 @@ export const Messages = ({ activeRoom }) => {
   useEffect(() => {
     const container = messagesEndRef.current?.parentElement;
 
-    if (!container) return;
+    if (!container || messages.length === 0) {
+      return;
+    }
 
     if (initialLoadRef.current) {
       messagesEndRef.current?.scrollIntoView({
@@ -91,6 +108,10 @@ export const Messages = ({ activeRoom }) => {
 
       initialLoadRef.current = false;
 
+      return;
+    }
+
+    if (loadingOlderRef.current) {
       return;
     }
 
@@ -108,8 +129,74 @@ export const Messages = ({ activeRoom }) => {
   }, [messages]);
 
   useEffect(() => {
+    const container = messagesEndRef.current?.parentElement;
+
+    if (!container) return;
+
+    const handleScroll = () => {
+      if (container.scrollTop <= 100) {
+        loadOlderMessages();
+      }
+    };
+
+    container.addEventListener("scroll", handleScroll);
+
+    return () => {
+      container.removeEventListener("scroll", handleScroll);
+    };
+  }, [activeRoom?.name, messages, hasMore, loadingOlder]);
+
+  useEffect(() => {
     initialLoadRef.current = true;
   }, [activeRoom?.name]);
+
+  const loadOlderMessages = async () => {
+    if (!activeRoom || loadingOlder || loadingOlderRef.current || !hasMore) {
+      return;
+    }
+
+    const container = messagesEndRef.current?.parentElement;
+
+    if (!container || messages.length === 0) {
+      return;
+    }
+
+    const oldestMessage = messages[0];
+
+    if (!oldestMessage?.createdAt || !oldestMessage?._id) {
+      return;
+    }
+
+    try {
+      loadingOlderRef.current = true;
+      setLoadingOlder(true);
+
+      const previousScrollHeight = container.scrollHeight;
+
+      const { data } = await api.get(`/messages/${activeRoom.name}`, {
+        params: {
+          limit: 50,
+          beforeCreatedAt: oldestMessage.createdAt,
+          beforeId: oldestMessage._id,
+        },
+      });
+
+      setMessages((prev) => [...data.messages, ...prev]);
+
+      setHasMore(data.hasMore);
+
+      requestAnimationFrame(() => {
+        const newScrollHeight = container.scrollHeight;
+
+        container.scrollTop += newScrollHeight - previousScrollHeight;
+      });
+    } catch (err) {
+      console.error("Failed to load older messages:", err);
+    } finally {
+      loadingOlderRef.current = false;
+      setLoadingOlder(false);
+    }
+  };
 
   if (!activeRoom) {
     return (
@@ -127,6 +214,17 @@ export const Messages = ({ activeRoom }) => {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-y-auto p-3 text-sm sm:p-6">
+      {loadingOlder && (
+        <div className="mb-4 text-center font-mono text-xs text-black/50">
+          Loading older messages...
+        </div>
+      )}
+
+      {!hasMore && messages.length > 0 && (
+        <div className="mb-4 text-center font-mono text-xs text-black/40">
+          Beginning of conversation
+        </div>
+      )}
       <div className="w-full space-y-4">
         {messages.map((msg) => {
           // SYSTEM MESSAGE

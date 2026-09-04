@@ -36,6 +36,12 @@ const messageSchema = new mongoose.Schema(
   { timestamps: true },
 );
 
+messageSchema.index({
+  room: 1,
+  createdAt: -1,
+  _id: -1,
+});
+
 messageSchema.virtual("senderUsername").get(function () {
   return this.sender?.username || "Unknown";
 });
