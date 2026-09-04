@@ -2,12 +2,50 @@ import { ChatWindow } from "./ChatWindow.jsx";
 import { Sidebar } from "./Sidebar.jsx";
 import { Modal } from "../../shared/components/Modal.jsx";
 import { useChat } from "./chat.context.jsx";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useSocket } from "../socket/SocketProvider.jsx";
 
 export const ChatLayout = () => {
   const chat = useChat();
+  const { socket } = useSocket();
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  useEffect(() => {
+    if (!socket) return;
+
+    let timeout;
+
+    const sendActivity = () => {
+      clearTimeout(timeout);
+
+      timeout = setTimeout(() => {
+        socket.emit("user:activity");
+      }, 500);
+    };
+
+    const events = [
+      "mousemove",
+      "mousedown",
+      "keydown",
+      "scroll",
+      "touchstart",
+    ];
+
+    events.forEach((event) => {
+      window.addEventListener(event, sendActivity);
+    });
+
+    socket.emit("user:activity");
+
+    return () => {
+      clearTimeout(timeout);
+
+      events.forEach((event) => {
+        window.removeEventListener(event, sendActivity);
+      });
+    };
+  }, [socket]);
 
   return (
     <div className="min-h-screen bg-[#f2efe6] p-2 sm:p-4 lg:p-6">

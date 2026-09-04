@@ -1,4 +1,5 @@
 import { roomPresence, userConnections } from "../../../socket/presence.js";
+import { getUserSockets } from "../../../socket/user.socket.js";
 import { User } from "../../users/user.model.js";
 
 export default {
@@ -8,13 +9,15 @@ export default {
   roles: [],
 
   async execute({ socket, args }) {
-    const username = args[0]?.replace("@", "");
+    const username = args[0]?.replace(/^@/, "").trim();
 
     if (!username) {
       return socket.emit("command:error", "No user specified");
     }
 
-    const targetUser = await User.findOne({ username });
+    const targetUser = await User.findOne({
+      usernameLower: username.toLowerCase(),
+    });
 
     if (!targetUser) {
       return socket.emit("command:error", "User not found");
@@ -26,13 +29,41 @@ export default {
 
     if (isOnline) {
       const rooms = [];
+
       for (const [roomName, users] of roomPresence.entries()) {
         if (users.has(targetUserId)) {
           rooms.push(roomName);
         }
       }
 
-      let message = `${username} is ONLINE`;
+      const sockets = getUserSockets(targetUserId);
+
+      const isIdle = sockets.length > 0 && sockets.every((user) => user.isIdle);
+
+      let message = `${targetUser.username} is ${isIdle ? "IDLE" : "ONLINE"}`;
+
+      if (isIdle) {
+        const idleSince = sockets
+          .map((user) => user.idleSince)
+          .filter(Boolean)
+          .sort((a, b) => new Date(a) - new Date(b))[0];
+
+        if (idleSince) {
+          const idleSeconds = Math.floor(
+            (Date.now() - new Date(idleSince).getTime()) / 1000,
+          );
+
+          const idleMinutes = Math.floor(idleSeconds / 60);
+
+          if (idleMinutes < 1) {
+            message += `\nIdle for: less than a minute`;
+          } else if (idleMinutes === 1) {
+            message += `\nIdle for: 1 minute`;
+          } else {
+            message += `\nIdle for: ${idleMinutes} minutes`;
+          }
+        }
+      }
 
       if (rooms.length > 0) {
         message += `\nIn room(s): ${rooms.map((r) => `#${r}`).join(", ")}`;
@@ -51,7 +82,7 @@ export default {
       ? new Date(targetUser.lastSeen).toLocaleString()
       : "Unknown";
 
-    const message = `${username} is OFFLINE\nLast seen: ${lastSeen}`;
+    const message = `${targetUser.username} is OFFLINE\nLast seen: ${lastSeen}`;
 
     socket.emit("system:message", {
       content: message,
