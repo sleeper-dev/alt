@@ -14,13 +14,25 @@ export const useRoomSocket = ({ rooms, setRooms, setActiveRoom }) => {
     if (!socket) return;
 
     const handleRoomJoined = ({ room }) => {
-      const joinedRoom = roomsRef.current.find(
-        (currentRoom) => currentRoom.name === room,
+      if (!room) return;
+
+      setRooms((currentRooms) =>
+        currentRooms.map((currentRoom) => {
+          if (currentRoom._id !== room._id) {
+            return currentRoom;
+          }
+
+          return {
+            ...currentRoom,
+            ...room,
+          };
+        }),
       );
 
-      if (!joinedRoom) return;
-
-      setActiveRoom(joinedRoom);
+      setActiveRoom((currentRoom) => ({
+        ...currentRoom,
+        ...room,
+      }));
     };
 
     const handleRoomLeft = ({ room }) => {
@@ -59,6 +71,7 @@ export const useRoomSocket = ({ rooms, setRooms, setActiveRoom }) => {
             name: room.name,
             topic: room.topic,
             isPrivate: room.isPrivate,
+            slowMode: room.slowMode,
           };
         }),
       );
@@ -73,6 +86,7 @@ export const useRoomSocket = ({ rooms, setRooms, setActiveRoom }) => {
           name: room.name,
           topic: room.topic,
           isPrivate: room.isPrivate,
+          slowMode: room.slowMode,
         };
       });
     };

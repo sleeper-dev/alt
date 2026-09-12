@@ -1,14 +1,19 @@
 import { User } from "#src/modules/users/user.model.js";
 
 export const userConnections = new Map();
-
 export const roomPresence = new Map();
 
-export const addUserConnection = (userId, username, socketId) => {
-  if (!userConnections.has(userId)) {
+export const addUserConnection = async (userId, username, socketId) => {
+  const isFirstConnection = !userConnections.has(userId);
+
+  if (isFirstConnection) {
     userConnections.set(userId, {
       username,
       sockets: new Set(),
+    });
+
+    await User.findByIdAndUpdate(userId, {
+      status: "online",
     });
   }
 
@@ -16,9 +21,9 @@ export const addUserConnection = (userId, username, socketId) => {
 };
 
 export const removeUserConnection = async (userId, socketId) => {
-  if (!userConnections.has(userId)) return;
-
   const data = userConnections.get(userId);
+
+  if (!data) return;
 
   data.sockets.delete(socketId);
 
@@ -37,9 +42,7 @@ export const isUserOnline = (userId) => {
 };
 
 export const getUsername = (userId) => {
-  const data = userConnections.get(userId);
-
-  return data?.username || "Unknown";
+  return userConnections.get(userId)?.username || "Unknown";
 };
 
 export const addUserToRoom = (roomName, userId) => {
@@ -53,11 +56,9 @@ export const addUserToRoom = (roomName, userId) => {
 };
 
 export const removeUserFromRoom = (roomName, userId) => {
-  if (!roomPresence.has(roomName)) return;
-
   const room = roomPresence.get(roomName);
 
-  if (!room.has(userId)) return;
+  if (!room?.has(userId)) return;
 
   const count = room.get(userId) - 1;
 

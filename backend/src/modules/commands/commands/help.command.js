@@ -3,24 +3,21 @@ export default {
   description: "Shows available commands",
   usage: "/help [command]",
 
-  execute: async ({ socket, args, commands, room }) => {
-    const canUseCommand = (command) => {
-      if (command.roles?.includes("owner")) {
-        if (!room.ownerId.equals(socket.user._id)) {
-          return false;
-        }
-      }
-      return true;
-    };
+  async execute({ socket, args, commands, room }) {
+    const isOwner = room.ownerId.equals(socket.user._id);
+
+    const canUseCommand = (command) =>
+      !command.roles?.includes("owner") || isOwner;
 
     if (args.length > 0) {
-      const cmdName = args[0].toLowerCase();
-      const command = commands.find((item) => item.name === cmdName);
+      const commandName = args[0].toLowerCase();
+
+      const command = commands.find((item) => item.name === commandName);
 
       if (!command || !canUseCommand(command)) {
         return socket.emit("system:message", {
           roomName: room.name,
-          content: `Command "${cmdName}" not found.`,
+          content: `Command "${commandName}" not found.`,
           createdAt: new Date(),
           system: true,
         });
@@ -39,10 +36,10 @@ export default {
 
     const list = commands
       .filter(canUseCommand)
-      .map((cmd) => `/${cmd.name} — ${cmd.description}`)
+      .map((command) => `/${command.name} — ${command.description}`)
       .join("\n");
 
-    socket.emit("system:message", {
+    return socket.emit("system:message", {
       roomName: room.name,
       content: `Available commands:\n${list}`,
       createdAt: new Date(),

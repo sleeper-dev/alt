@@ -10,19 +10,15 @@ export default {
     const rooms = await Room.find({
       isPrivate: false,
       isActive: true,
-      bannedUsers: {
-        $ne: socket.user._id,
-      },
+      name: { $ne: socket.currentRoom },
+      bannedUsers: { $ne: socket.user._id },
     });
 
-    const availableRooms = rooms.filter((r) => r.name !== socket.currentRoom);
-
-    if (availableRooms.length === 0) {
+    if (rooms.length === 0) {
       return socket.emit("command:error", "No random rooms available");
     }
 
-    const randomRoom =
-      availableRooms[Math.floor(Math.random() * availableRooms.length)];
+    const randomRoom = rooms[Math.floor(Math.random() * rooms.length)];
 
     await joinRoom({
       io,

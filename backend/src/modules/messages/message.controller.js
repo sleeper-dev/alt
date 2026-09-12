@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import { Message } from "#src/modules/messages/messages.model.js";
 import { Room } from "#src/modules/rooms/room.model.js";
 
@@ -5,7 +6,10 @@ export const getMessages = async (req, res) => {
   try {
     const roomName = req.params.roomName.toLowerCase().trim();
 
-    const room = await Room.findOne({ name: roomName });
+    const room = await Room.findOne({
+      name: roomName,
+      isActive: true,
+    });
 
     if (!room) {
       return res.status(404).json({
@@ -13,24 +17,43 @@ export const getMessages = async (req, res) => {
       });
     }
 
-    const limit = Math.min(parseInt(req.query.limit, 10) || 50, 100);
+    const limit = Math.max(
+      1,
+      Math.min(parseInt(req.query.limit, 10) || 50, 100),
+    );
 
-    const beforeCreatedAt = req.query.beforeCreatedAt;
-    const beforeId = req.query.beforeId;
+    const { beforeCreatedAt, beforeId } = req.query;
 
     const query = {
       room: room._id,
     };
 
-    if (beforeCreatedAt && beforeId) {
+    if (beforeCreatedAt || beforeId) {
+      if (!beforeCreatedAt || !beforeId) {
+        return res.status(400).json({
+          message: "Invalid cursor",
+        });
+      }
+
+      const beforeDate = new Date(beforeCreatedAt);
+
+      if (
+        Number.isNaN(beforeDate.getTime()) ||
+        !mongoose.isValidObjectId(beforeId)
+      ) {
+        return res.status(400).json({
+          message: "Invalid cursor",
+        });
+      }
+
       query.$or = [
         {
           createdAt: {
-            $lt: new Date(beforeCreatedAt),
+            $lt: beforeDate,
           },
         },
         {
-          createdAt: new Date(beforeCreatedAt),
+          createdAt: beforeDate,
           _id: {
             $lt: beforeId,
           },
@@ -48,14 +71,11 @@ export const getMessages = async (req, res) => {
       .populate("mentions", "username");
 
     const hasMore = messages.length > limit;
-
-    const page = messages.slice(0, limit);
-
-    page.reverse();
+    const page = messages.slice(0, limit).reverse();
 
     const oldestMessage = page[0];
 
-    res.json({
+    return res.json({
       messages: page,
       hasMore,
       nextCursor: oldestMessage
@@ -65,10 +85,10 @@ export const getMessages = async (req, res) => {
           }
         : null,
     });
-  } catch (err) {
-    console.error("Failed to fetch messages:", err);
+  } catch (error) {
+    console.error("Failed to fetch messages:", error);
 
-    res.status(500).json({
+    return res.status(500).json({
       message: "Failed to fetch messages",
     });
   }

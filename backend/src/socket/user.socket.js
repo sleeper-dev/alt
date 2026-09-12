@@ -2,7 +2,7 @@ const onlineUsers = new Map();
 
 const IDLE_TIMEOUT = 5 * 60 * 1000;
 
-export const getUserSockets = (userId) => {
+export const getUserSessions = (userId) => {
   return Array.from(onlineUsers.values()).filter(
     (user) => user.userId === userId,
   );

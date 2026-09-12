@@ -3,11 +3,19 @@ import { parseMentions } from "#src/modules/messages/message.helper.js";
 import { Message } from "#src/modules/messages/messages.model.js";
 import { Room } from "#src/modules/rooms/room.model.js";
 
-export const registerMessageHandlers = (io, socket, slowModeTracker) => {
+const slowModeTracker = new Map();
+
+export const registerMessageHandlers = (io, socket) => {
   socket.on("message:send", async ({ roomName, content }) => {
     try {
       if (!roomName || typeof content !== "string") {
         return;
+      }
+
+      const normalized = roomName.toLowerCase().trim();
+
+      if (socket.currentRoom !== normalized) {
+        return socket.emit("command:error", "You are not in this room");
       }
 
       const normalizedContent = content.replace(/\r\n/g, "\n");
@@ -32,16 +40,19 @@ export const registerMessageHandlers = (io, socket, slowModeTracker) => {
         );
       }
 
-      const normalized = roomName.toLowerCase().trim();
+      const room = await Room.findOne({
+        name: normalized,
+        isActive: true,
+      });
 
-      const room = await Room.findOne({ name: normalized });
-      if (!room) return;
+      if (!room) {
+        return socket.emit("command:error", "Room not found");
+      }
 
       const isOwner = socket.user._id.equals(room.ownerId);
 
       if (!isOwner && room.slowMode > 0) {
-        const key = `${normalized}:${socket.user._id}`;
-
+        const key = `${normalized}:${socket.user._id.toString()}`;
         const lastMessageAt = slowModeTracker.get(key);
 
         if (lastMessageAt) {
@@ -60,9 +71,9 @@ export const registerMessageHandlers = (io, socket, slowModeTracker) => {
         slowModeTracker.set(key, Date.now());
       }
 
-      const mentionedUsers = await parseMentions(content);
+      const mentionedUsers = await parseMentions(normalizedContent);
 
-      const mentionIds = mentionedUsers.map((u) => u._id);
+      const mentionIds = mentionedUsers.map((user) => user._id);
 
       const message = await Message.create({
         room: room._id,
@@ -79,23 +90,28 @@ export const registerMessageHandlers = (io, socket, slowModeTracker) => {
           username: socket.user.username,
           _id: socket.user._id,
         },
-        mentions: mentionedUsers.map((u) => ({
-          _id: u._id,
-          username: u.username,
+        mentions: mentionedUsers.map((user) => ({
+          _id: user._id,
+          username: user.username,
         })),
         createdAt: message.createdAt,
       });
-    } catch (err) {
-      console.error(err);
+    } catch (error) {
+      console.error("Failed to send message:", error);
     }
   });
 
   socket.on("command:send", async ({ command }) => {
-    await handleCommand({
-      socket,
-      io,
-      rawCommand: command,
-    });
+    try {
+      await handleCommand({
+        socket,
+        io,
+        rawCommand: command,
+      });
+    } catch (error) {
+      console.error("Failed to execute command:", error);
+      socket.emit("command:error", "Command failed");
+    }
   });
 };
 
@@ -104,6 +120,8 @@ export const registerTypingHandlers = (io, socket) => {
     if (!roomName) return;
 
     const normalized = roomName.toLowerCase().trim();
+
+    if (socket.currentRoom !== normalized) return;
 
     socket.to(normalized).emit("typing:start", {
       roomName: normalized,
@@ -117,9 +135,19 @@ export const registerTypingHandlers = (io, socket) => {
 
     const normalized = roomName.toLowerCase().trim();
 
+    if (socket.currentRoom !== normalized) return;
+
     socket.to(normalized).emit("typing:stop", {
       roomName: normalized,
       userId: socket.user._id,
     });
   });
+};
+
+export const clearUserSlowMode = (userId) => {
+  for (const key of slowModeTracker.keys()) {
+    if (key.endsWith(`:${userId}`)) {
+      slowModeTracker.delete(key);
+    }
+  }
 };

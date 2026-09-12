@@ -1,10 +1,10 @@
+import bcrypt from "bcrypt";
 import {
   addUserToRoom,
   getRoomUsers,
   removeUserFromRoom,
   roomPresence,
 } from "#src/socket/presence.js";
-import bcrypt from "bcrypt";
 
 export const joinRoom = async ({ io, socket, room, password = "" }) => {
   const normalized = room.name.toLowerCase().trim();
@@ -12,7 +12,7 @@ export const joinRoom = async ({ io, socket, room, password = "" }) => {
 
   if (socket.currentRoom === normalized) {
     return socket.emit("room:joined", {
-      room: normalized,
+      room: room.toJSON(),
       systemMessage: `Already in #${normalized}`,
     });
   }
@@ -58,7 +58,7 @@ export const joinRoom = async ({ io, socket, room, password = "" }) => {
   await emitRoomUsers(io, normalized);
 
   socket.emit("room:joined", {
-    room: normalized,
+    room: room.toJSON(),
     systemMessage: `Joined #${normalized}`,
   });
 };

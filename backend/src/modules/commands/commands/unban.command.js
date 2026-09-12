@@ -7,17 +7,23 @@ export default {
   roles: ["owner"],
 
   async execute({ socket, args, io, room }) {
-    const usernameToUnban = args[0]?.replace("@", "");
-    if (!usernameToUnban) {
+    const username = args[0]?.replace(/^@/, "");
+
+    if (!username) {
       return socket.emit("command:error", "No user specified");
     }
 
-    const userToUnban = await User.findOne({ username: usernameToUnban });
+    const userToUnban = await User.findOne({
+      usernameLower: username.toLowerCase(),
+    });
+
     if (!userToUnban) {
       return socket.emit("command:error", "User not found");
     }
 
-    if (!room.bannedUsers.some((id) => id.equals(userToUnban._id))) {
+    const isBanned = room.bannedUsers.some((id) => id.equals(userToUnban._id));
+
+    if (!isBanned) {
       return socket.emit("command:error", "User is not banned");
     }
 
@@ -28,18 +34,20 @@ export default {
 
     io.to(room.name).emit("system:message", {
       roomName: room.name,
-      content: `${usernameToUnban} was unbanned by ${socket.user.username}`,
+      content: `${userToUnban.username} was unbanned by ${socket.user.username}`,
       createdAt: new Date(),
       system: true,
     });
 
     const allSockets = Array.from(io.sockets.sockets.values());
     const unbannedSockets = allSockets.filter((s) =>
-      s.user._id.equals(userToUnban._id),
+      s.user?._id.equals(userToUnban._id),
     );
 
-    for (const s of unbannedSockets) {
-      s.emit("room:unbanned", { roomName: room.name });
+    for (const targetSocket of unbannedSockets) {
+      targetSocket.emit("room:unbanned", {
+        roomName: room.name,
+      });
     }
   },
 };

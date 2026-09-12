@@ -7,13 +7,13 @@ export const parseMentions = async (content) => {
     return [];
   }
 
-  const usernames = [...new Set(matches.map((m) => m[1].toLowerCase()))];
+  const usernames = [
+    ...new Set(matches.map((match) => match[1].toLowerCase())),
+  ];
 
-  const users = await User.find({
+  return User.find({
     usernameLower: {
-      $in: usernames.map((u) => u.toLowerCase()),
+      $in: usernames,
     },
   }).select("_id username");
-
-  return users;
 };

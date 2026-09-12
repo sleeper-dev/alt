@@ -45,6 +45,8 @@ const roomSchema = new mongoose.Schema(
     slowMode: {
       type: Number,
       default: 0,
+      min: 0,
+      max: 300,
     },
 
     isActive: {
@@ -52,14 +54,18 @@ const roomSchema = new mongoose.Schema(
       default: true,
     },
   },
-  { timestamps: true },
+  {
+    timestamps: true,
+  },
 );
 
 roomSchema.index({ name: 1 }, { unique: true });
 
 roomSchema.methods.toJSON = function () {
   const obj = this.toObject();
+
   delete obj.password;
+
   return obj;
 };
 

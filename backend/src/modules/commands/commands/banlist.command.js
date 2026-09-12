@@ -6,20 +6,18 @@ export default {
   usage: "/banlist",
   roles: ["owner"],
 
-  async execute({ socket, io, room }) {
-    if (!room) return socket.emit("command:error", "Room not found");
-
+  async execute({ io, room }) {
     const bannedUsers = await User.find({
       _id: { $in: room.bannedUsers },
     }).select("username");
 
-    const usernames = bannedUsers.map((u) => u.username).join(", ");
+    const usernames = bannedUsers.map((user) => user.username).join(", ");
 
     io.to(room.name).emit("system:message", {
       roomName: room.name,
-      content: !usernames
-        ? "No banned users in this room"
-        : `Banned users: ${usernames}`,
+      content: usernames
+        ? `Banned users: ${usernames}`
+        : "No banned users in this room",
       createdAt: new Date(),
       system: true,
     });

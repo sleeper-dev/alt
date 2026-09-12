@@ -5,12 +5,16 @@ import http from "http";
 
 const PORT = process.env.PORT;
 
-const server = http.createServer(app);
+const startServer = async () => {
+  await dbConnect();
 
-dbConnect();
+  const server = http.createServer(app);
 
-export const io = initSocket(server);
+  initSocket(server);
 
-server.listen(PORT, () => {
-  console.log(`Server is running on port ${PORT}`);
-});
+  server.listen(PORT, () => {
+    console.log(`Server is running on port ${PORT}`);
+  });
+};
+
+startServer();

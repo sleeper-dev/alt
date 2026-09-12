@@ -1,6 +1,6 @@
 import { User } from "#src/modules/users/user.model.js";
 import { roomPresence, userConnections } from "#src/socket/presence.js";
-import { getUserSockets } from "#src/socket/user.socket.js";
+import { getUserSessions } from "#src/socket/user.socket.js";
 
 export default {
   name: "whois",
@@ -36,7 +36,7 @@ export default {
         }
       }
 
-      const sockets = getUserSockets(targetUserId);
+      const sockets = getUserSessions(targetUserId);
 
       const isIdle = sockets.length > 0 && sockets.every((user) => user.isIdle);
 

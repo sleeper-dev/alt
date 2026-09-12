@@ -1,5 +1,5 @@
-import { leaveRoom } from "#src/modules/rooms/room.helper.js";
 import { User } from "#src/modules/users/user.model.js";
+import { leaveRoom } from "#src/modules/rooms/room.helper.js";
 
 export default {
   name: "kick",
@@ -8,12 +8,16 @@ export default {
   roles: ["owner"],
 
   async execute({ socket, args, io, room }) {
-    const usernameToKick = args[0]?.replace("@", "");
-    if (!usernameToKick) {
+    const username = args[0]?.replace(/^@/, "");
+
+    if (!username) {
       return socket.emit("command:error", "No user specified");
     }
 
-    const userToKick = await User.findOne({ username: usernameToKick });
+    const userToKick = await User.findOne({
+      usernameLower: username.toLowerCase(),
+    });
+
     if (!userToKick) {
       return socket.emit("command:error", "User not found");
     }
@@ -33,13 +37,18 @@ export default {
 
     let wasInRoom = false;
 
-    for (const s of targetSockets) {
-      if (s.rooms.has(room.name)) {
-        wasInRoom = true;
-
-        leaveRoom(io, s, room.name);
-        s.emit("room:kicked", { roomName: room.name });
+    for (const targetSocket of targetSockets) {
+      if (!targetSocket.rooms.has(room.name)) {
+        continue;
       }
+
+      wasInRoom = true;
+
+      leaveRoom(io, targetSocket, room.name);
+
+      targetSocket.emit("room:kicked", {
+        roomName: room.name,
+      });
     }
 
     if (!wasInRoom) {
@@ -48,7 +57,7 @@ export default {
 
     io.to(room.name).emit("system:message", {
       roomName: room.name,
-      content: `${usernameToKick} was kicked by ${socket.user.username}`,
+      content: `${userToKick.username} was kicked by ${socket.user.username}`,
       createdAt: new Date(),
       system: true,
     });

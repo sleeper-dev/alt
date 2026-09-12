@@ -1,6 +1,7 @@
 import { leaveRoom } from "#src/modules/rooms/room.helper.js";
 import { User } from "#src/modules/users/user.model.js";
 import {
+  clearUserSlowMode,
   registerMessageHandlers,
   registerTypingHandlers,
 } from "#src/socket/message.socket.js";
@@ -32,22 +33,22 @@ export const initSocket = (httpServer) => {
       const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
       const user = await User.findById(decoded.sub).select("_id username");
+
       if (!user) {
         return next(new Error("User not found"));
       }
 
       socket.user = user;
+
       next();
-    } catch (err) {
+    } catch (error) {
       next(new Error("AUTH_ERROR"));
     }
   });
 
-  const slowModeTracker = new Map();
-
   io.on("connection", async (socket) => {
     registerRoomHandlers(io, socket);
-    registerMessageHandlers(io, socket, slowModeTracker);
+    registerMessageHandlers(io, socket);
     registerTypingHandlers(io, socket);
     registerUserHandlers(io, socket);
 
@@ -55,28 +56,22 @@ export const initSocket = (httpServer) => {
 
     const userId = socket.user._id.toString();
 
-    addUserConnection(userId, socket.user.username, socket.id);
-
-    await User.findByIdAndUpdate(userId, {
-      status: "online",
-    });
+    await addUserConnection(userId, socket.user.username, socket.id);
 
     socket.on("disconnect", async () => {
-      await removeUserConnection(userId, socket.id);
-
-      for (const key of slowModeTracker.keys()) {
-        if (key.endsWith(`:${socket.user._id}`)) {
-          slowModeTracker.delete(key);
-        }
-      }
+      clearUserSlowMode(userId);
 
       if (socket.currentRoom) {
         socket.to(socket.currentRoom).emit("typing:stop", {
           roomName: socket.currentRoom,
           userId: socket.user._id,
         });
+
         await leaveRoom(io, socket, socket.currentRoom);
       }
+
+      await removeUserConnection(userId, socket.id);
+
       console.log(`${socket.user.username} disconnected`);
     });
   });

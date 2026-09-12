@@ -16,29 +16,21 @@ export default {
       );
     }
 
-    const hashed = await bcrypt.hash(newPassword, 10);
-
     const wasPrivate = room.isPrivate;
 
     room.isPrivate = true;
-    room.password = hashed;
+    room.password = await bcrypt.hash(newPassword, 10);
+
     await room.save();
 
-    if (wasPrivate) {
-      io.to(room.name).emit("system:message", {
-        roomName: room.name,
-        content: `Room password was changed by ${socket.user.username}`,
-        createdAt: new Date(),
-        system: true,
-      });
-    } else {
-      io.to(room.name).emit("system:message", {
-        roomName: room.name,
-        content: `Room was locked by ${socket.user.username}`,
-        createdAt: new Date(),
-        system: true,
-      });
-    }
+    io.to(room.name).emit("system:message", {
+      roomName: room.name,
+      content: wasPrivate
+        ? `Room password was changed by ${socket.user.username}`
+        : `Room was locked by ${socket.user.username}`,
+      createdAt: new Date(),
+      system: true,
+    });
 
     io.emit("room:updated", {
       room: {
