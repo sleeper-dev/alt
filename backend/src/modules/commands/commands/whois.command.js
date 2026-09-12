@@ -1,6 +1,6 @@
-import { roomPresence, userConnections } from "../../../socket/presence.js";
-import { getUserSockets } from "../../../socket/user.socket.js";
-import { User } from "../../users/user.model.js";
+import { User } from "#src/modules/users/user.model.js";
+import { roomPresence, userConnections } from "#src/socket/presence.js";
+import { getUserSockets } from "#src/socket/user.socket.js";
 
 export default {
   name: "whois",

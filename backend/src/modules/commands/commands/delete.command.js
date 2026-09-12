@@ -1,5 +1,5 @@
-import { roomPresence } from "../../../socket/presence.js";
-import { Room } from "../../rooms/room.model.js";
+import { Room } from "#src/modules/rooms/room.model.js";
+import { roomPresence } from "#src/socket/presence.js";
 
 export default {
   name: "delete",

@@ -1,14 +1,17 @@
-import { Server } from "socket.io";
-import jwt from "jsonwebtoken";
-import { User } from "../modules/users/user.model.js";
-import { registerRoomHandlers } from "./room.socket.js";
+import { leaveRoom } from "#src/modules/rooms/room.helper.js";
+import { User } from "#src/modules/users/user.model.js";
 import {
   registerMessageHandlers,
   registerTypingHandlers,
-} from "./message.socket.js";
-import { registerUserHandlers } from "./user.socket.js";
-import { leaveRoom } from "../modules/rooms/room.helper.js";
-import { addUserConnection, removeUserConnection } from "./presence.js";
+} from "#src/socket/message.socket.js";
+import {
+  addUserConnection,
+  removeUserConnection,
+} from "#src/socket/presence.js";
+import { registerRoomHandlers } from "#src/socket/room.socket.js";
+import { registerUserHandlers } from "#src/socket/user.socket.js";
+import jwt from "jsonwebtoken";
+import { Server } from "socket.io";
 
 export const initSocket = (httpServer) => {
   const io = new Server(httpServer, {

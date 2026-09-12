@@ -1,6 +1,6 @@
+import { protect } from "#src/modules/auth/auth.middleware.js";
+import { searchUsers } from "#src/modules/users/user.controller.js";
 import { Router } from "express";
-import { searchUsers } from "./user.controller.js";
-import { protect } from "../auth/auth.middleware.js";
 
 const router = Router();
 

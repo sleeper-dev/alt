@@ -1,6 +1,10 @@
+import { protect } from "#src/modules/auth/auth.middleware.js";
+import {
+  createRoom,
+  deleteRoom,
+  getRooms,
+} from "#src/modules/rooms/room.controller.js";
 import { Router } from "express";
-import { createRoom, deleteRoom, getRooms } from "./room.controller.js";
-import { protect } from "../auth/auth.middleware.js";
 
 const router = Router();
 

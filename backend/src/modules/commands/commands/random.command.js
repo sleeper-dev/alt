@@ -1,5 +1,5 @@
-import { joinRoom } from "../../rooms/room.helper.js";
-import { Room } from "../../rooms/room.model.js";
+import { joinRoom } from "#src/modules/rooms/room.helper.js";
+import { Room } from "#src/modules/rooms/room.model.js";
 
 export default {
   name: "random",

@@ -1,7 +1,7 @@
-import express from "express";
-import cors from "cors";
+import router from "#src/routes/index.js";
 import cookieParser from "cookie-parser";
-import router from "./routes/index.js";
+import cors from "cors";
+import express from "express";
 import morgan from "morgan";
 
 const app = express();

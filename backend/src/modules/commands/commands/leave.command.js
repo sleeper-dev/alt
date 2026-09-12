@@ -1,4 +1,4 @@
-import { leaveRoom } from "../../rooms/room.helper.js";
+import { leaveRoom } from "#src/modules/rooms/room.helper.js";
 
 export default {
   name: "leave",

@@ -1,4 +1,4 @@
-import { Room } from "./room.model.js";
+import { Room } from "#src/modules/rooms/room.model.js";
 import bcrypt from "bcrypt";
 
 const ROOM_NAME_REGEX = /^[a-z0-9-_]+$/;

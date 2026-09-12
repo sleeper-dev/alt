@@ -1,6 +1,6 @@
+import { protect } from "#src/modules/auth/auth.middleware.js";
+import { getMessages } from "#src/modules/messages/message.controller.js";
 import { Router } from "express";
-import { protect } from "../auth/auth.middleware.js";
-import { getMessages } from "./message.controller.js";
 
 const router = Router();
 

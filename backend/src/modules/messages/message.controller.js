@@ -1,5 +1,5 @@
-import { Room } from "../rooms/room.model.js";
-import { Message } from "./messages.model.js";
+import { Message } from "#src/modules/messages/messages.model.js";
+import { Room } from "#src/modules/rooms/room.model.js";
 
 export const getMessages = async (req, res) => {
   try {

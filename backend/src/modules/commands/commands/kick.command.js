@@ -1,5 +1,5 @@
-import { leaveRoom } from "../../rooms/room.helper.js";
-import { User } from "../../users/user.model.js";
+import { leaveRoom } from "#src/modules/rooms/room.helper.js";
+import { User } from "#src/modules/users/user.model.js";
 
 export default {
   name: "kick",

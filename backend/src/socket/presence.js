@@ -1,4 +1,4 @@
-import { User } from "../modules/users/user.model.js";
+import { User } from "#src/modules/users/user.model.js";
 
 export const userConnections = new Map();
 

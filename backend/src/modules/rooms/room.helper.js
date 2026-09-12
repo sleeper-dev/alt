@@ -3,8 +3,7 @@ import {
   getRoomUsers,
   removeUserFromRoom,
   roomPresence,
-} from "../../socket/presence.js";
-
+} from "#src/socket/presence.js";
 import bcrypt from "bcrypt";
 
 export const joinRoom = async ({ io, socket, room, password = "" }) => {

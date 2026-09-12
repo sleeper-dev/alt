@@ -1,5 +1,5 @@
-import { Room } from "../rooms/room.model.js";
-import { commands } from "./index.js";
+import { commands } from "#src/modules/commands/index.js";
+import { Room } from "#src/modules/rooms/room.model.js";
 
 export const handleCommand = async ({ socket, io, rawCommand }) => {
   if (!rawCommand.startsWith("/")) return;

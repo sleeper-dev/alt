@@ -1,8 +1,8 @@
 import { Router } from "express";
-import authRoutes from "../modules/auth/auth.routes.js";
-import roomRoutes from "../modules/rooms/room.routes.js";
-import userRoutes from "../modules/users/user.routes.js";
-import messageRoutes from "../modules/messages/message.routes.js";
+import authRoutes from "#src/modules/auth/auth.routes.js";
+import roomRoutes from "#src/modules/rooms/room.routes.js";
+import userRoutes from "#src/modules/users/user.routes.js";
+import messageRoutes from "#src/modules/messages/message.routes.js";
 
 const router = Router();
 

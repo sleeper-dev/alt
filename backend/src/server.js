@@ -1,7 +1,7 @@
+import app from "#src/app.js";
+import { dbConnect } from "#src/config/db.js";
+import { initSocket } from "#src/socket/index.js";
 import http from "http";
-import { dbConnect } from "./config/db.js";
-import app from "./app.js";
-import { initSocket } from "./socket/index.js";
 
 const PORT = process.env.PORT;
 

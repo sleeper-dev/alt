@@ -1,4 +1,4 @@
-import { User } from "./user.model.js";
+import { User } from "#src/modules/users/user.model.js";
 
 export const searchUsers = async (req, res) => {
   try {

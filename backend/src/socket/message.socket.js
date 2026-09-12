@@ -1,7 +1,7 @@
-import { handleCommand } from "../modules/commands/commandHandler.js";
-import { parseMentions } from "../modules/messages/message.helper.js";
-import { Message } from "../modules/messages/messages.model.js";
-import { Room } from "../modules/rooms/room.model.js";
+import { handleCommand } from "#src/modules/commands/commandHandler.js";
+import { parseMentions } from "#src/modules/messages/message.helper.js";
+import { Message } from "#src/modules/messages/messages.model.js";
+import { Room } from "#src/modules/rooms/room.model.js";
 
 export const registerMessageHandlers = (io, socket, slowModeTracker) => {
   socket.on("message:send", async ({ roomName, content }) => {

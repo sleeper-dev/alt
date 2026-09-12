@@ -1,5 +1,8 @@
-import { User } from "../users/user.model.js";
-import { signAccessToken, signRefreshToken } from "./auth.utils.js";
+import {
+  signAccessToken,
+  signRefreshToken,
+} from "#src/modules/auth/auth.utils.js";
+import { User } from "#src/modules/users/user.model.js";
 import jwt from "jsonwebtoken";
 
 export const register = async (req, res, next) => {

@@ -1,4 +1,4 @@
-import { User } from "../users/user.model.js";
+import { User } from "#src/modules/users/user.model.js";
 
 export const parseMentions = async (content) => {
   const matches = [...content.matchAll(/(?:^|\s)@([a-zA-Z0-9_]+)/g)];

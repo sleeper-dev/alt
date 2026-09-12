@@ -1,5 +1,5 @@
-import { joinRoom, leaveRoom } from "../modules/rooms/room.helper.js";
-import { Room } from "../modules/rooms/room.model.js";
+import { joinRoom, leaveRoom } from "#src/modules/rooms/room.helper.js";
+import { Room } from "#src/modules/rooms/room.model.js";
 
 export const registerRoomHandlers = (io, socket) => {
   socket.on("room:join", async ({ roomName, password }) => {
