@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { useSocket } from "../socket/SocketProvider.jsx";
-import { useAuth } from "../auth/auth.context.jsx";
-import { api } from "../../shared/utils/axios.js";
+import { useMentions } from "../hooks/useMentions.js";
+import { useAuth } from "../../auth/auth.context.jsx";
+import { useSocket } from "../../socket/SocketProvider.jsx";
 
 export const MessageInput = ({ activeRoom }) => {
   const { socket } = useSocket();
@@ -9,20 +9,23 @@ export const MessageInput = ({ activeRoom }) => {
 
   const [text, setText] = useState("");
 
-  const [showMentions, setShowMentions] = useState(false);
-
-  const [selectedMentionIndex, setSelectedMentionIndex] = useState(0);
-  const [mentionUsers, setMentionUsers] = useState([]);
-
   const typingTimeoutRef = useRef(null);
-  const mentionTimeoutRef = useRef(null);
-  const abortRef = useRef(null);
   const isTypingRef = useRef(false);
   const textareaRef = useRef(null);
 
-  const filteredUsers = mentionUsers
-    .filter((u) => u.username.toLowerCase() !== user.username.toLowerCase())
-    .slice(0, 5);
+  const {
+    showMentions,
+    filteredUsers,
+    selectedMentionIndex,
+    handleTextChange,
+    handleMentionKeyDown,
+    selectMention,
+    resetMentions,
+  } = useMentions({
+    text,
+    setText,
+    currentUsername: user.username,
+  });
 
   const handleTyping = () => {
     if (!socket || !activeRoom) return;
@@ -50,68 +53,8 @@ export const MessageInput = ({ activeRoom }) => {
     const value = e.target.value;
 
     setText(value);
-
     handleTyping();
-
-    const match = value.match(/(?:^|\s)@([a-zA-Z0-9_]*)$/);
-
-    // NO MENTION MATCH
-
-    if (!match) {
-      setShowMentions(false);
-
-      setMentionUsers([]);
-
-      abortRef.current?.abort();
-
-      return;
-    }
-
-    const query = match[1];
-
-    setShowMentions(true);
-
-    setSelectedMentionIndex(0);
-
-    if (!query.trim()) {
-      setMentionUsers([]);
-
-      return;
-    }
-
-    clearTimeout(mentionTimeoutRef.current);
-
-    mentionTimeoutRef.current = setTimeout(async () => {
-      try {
-        abortRef.current?.abort();
-
-        abortRef.current = new AbortController();
-
-        const { data } = await api.get(`/users/search?q=${query}`, {
-          signal: abortRef.current.signal,
-        });
-
-        setMentionUsers(data);
-      } catch (err) {
-        if (err.name === "CanceledError" || err.code === "ERR_CANCELED") {
-          return;
-        }
-
-        console.error(err);
-      }
-    }, 200);
-  };
-
-  const selectMention = (username) => {
-    setText((prev) =>
-      prev.replace(/(?:^|\s)@[a-zA-Z0-9_]*$/, ` @${username} `),
-    );
-
-    setShowMentions(false);
-
-    setMentionUsers([]);
-
-    setSelectedMentionIndex(0);
+    handleTextChange(value);
   };
 
   const sendMessage = () => {
@@ -140,52 +83,15 @@ export const MessageInput = ({ activeRoom }) => {
       isTypingRef.current = false;
     }
 
-    abortRef.current?.abort();
-
     setText("");
-
-    setShowMentions(false);
-    setMentionUsers([]);
-    setSelectedMentionIndex(0);
+    resetMentions();
 
     clearTimeout(typingTimeoutRef.current);
   };
 
   const handleKeyDown = (e) => {
-    if (showMentions && filteredUsers.length > 0) {
-      if (e.key === "ArrowDown") {
-        e.preventDefault();
-
-        setSelectedMentionIndex((prev) =>
-          prev < filteredUsers.length - 1 ? prev + 1 : 0,
-        );
-
-        return;
-      }
-
-      if (e.key === "ArrowUp") {
-        e.preventDefault();
-
-        setSelectedMentionIndex((prev) =>
-          prev > 0 ? prev - 1 : filteredUsers.length - 1,
-        );
-
-        return;
-      }
-
-      if (e.key === "Enter" || e.key === "Tab") {
-        e.preventDefault();
-
-        selectMention(filteredUsers[selectedMentionIndex].username);
-
-        return;
-      }
-
-      if (e.key === "Escape") {
-        setShowMentions(false);
-
-        return;
-      }
+    if (handleMentionKeyDown(e)) {
+      return;
     }
 
     if (e.key === "Enter" && e.shiftKey) {
@@ -211,10 +117,6 @@ export const MessageInput = ({ activeRoom }) => {
   useEffect(() => {
     return () => {
       clearTimeout(typingTimeoutRef.current);
-
-      clearTimeout(mentionTimeoutRef.current);
-
-      abortRef.current?.abort();
 
       if (isTypingRef.current && socket && activeRoom) {
         socket.emit("typing:stop", {

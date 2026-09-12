@@ -1,4 +1,4 @@
-import { useSocket } from "../socket/SocketProvider.jsx";
+import { useSocket } from "../../socket/SocketProvider.jsx";
 import { MessageInput } from "./MessageInput.jsx";
 import { Messages } from "./Messages.jsx";
 

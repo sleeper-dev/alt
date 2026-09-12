@@ -1,5 +1,5 @@
 import { createContext, useContext } from "react";
-import { useChatState } from "./useChatState.js";
+import { useChatState } from "./hooks/useChatState.js";
 
 const ChatContext = createContext(null);
 

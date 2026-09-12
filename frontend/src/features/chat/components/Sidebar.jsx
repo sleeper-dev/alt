@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { Modal } from "../../shared/components/Modal.jsx";
-import { useAuth } from "../auth/auth.context.jsx";
+import { useAuth } from "../../auth/auth.context.jsx";
+import { JoinRoomModal } from "./JoinRoomModal.jsx";
 
 export const Sidebar = ({
   rooms,
@@ -18,8 +18,6 @@ export const Sidebar = ({
     room: null,
   });
 
-  const [password, setPassword] = useState("");
-
   const handleRoomClick = (room) => {
     const isOwner = room.ownerId === user._id;
 
@@ -35,30 +33,6 @@ export const Sidebar = ({
     joinRoom(room.name);
 
     onCloseMobile?.();
-  };
-
-  const handlePrivateJoin = () => {
-    if (!passwordModal.room) return;
-
-    joinRoom(passwordModal.room.name, password);
-
-    setPasswordModal({
-      isOpen: false,
-      room: null,
-    });
-
-    setPassword("");
-
-    onCloseMobile?.();
-  };
-
-  const closePasswordModal = () => {
-    setPasswordModal({
-      isOpen: false,
-      room: null,
-    });
-
-    setPassword("");
   };
 
   return (
@@ -165,26 +139,11 @@ export const Sidebar = ({
       {/* PASSWORD MODAL */}
 
       {passwordModal.isOpen && passwordModal.room && (
-        <Modal
-          isOpen={passwordModal.isOpen}
-          onClose={closePasswordModal}
-          title={`Join #${passwordModal.room.name}`}
-        >
-          <input
-            type="password"
-            placeholder="Enter room password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="w-full border-2 border-black/90 px-3 py-2 font-mono text-sm focus:outline-none"
-          />
-
-          <button
-            onClick={handlePrivateJoin}
-            className="mt-4 w-full cursor-pointer border-4 border-black/90 bg-[#6bf0ff] px-4 py-2 text-sm font-bold uppercase transition-transform hover:-translate-y-px"
-          >
-            Join
-          </button>
-        </Modal>
+        <JoinRoomModal
+          onCloseMobile={onCloseMobile}
+          passwordModal={passwordModal}
+          setPasswordModal={setPasswordModal}
+        />
       )}
     </aside>
   );
