@@ -1,5 +1,5 @@
+import { api } from "@/shared/utils/axios";
 import { createContext, useContext, useEffect, useState } from "react";
-import { api } from "../../shared/utils/axios.js";
 
 const AuthContext = createContext();
 

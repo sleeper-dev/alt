@@ -1,6 +1,6 @@
+import { useAuth } from "@/features/auth/auth.context";
+import { JoinRoomModal } from "@/features/chat/components/JoinRoomModal";
 import { useState } from "react";
-import { useAuth } from "../../auth/auth.context.jsx";
-import { JoinRoomModal } from "./JoinRoomModal.jsx";
 
 export const Sidebar = ({
   rooms,

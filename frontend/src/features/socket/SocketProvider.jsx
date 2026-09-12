@@ -1,8 +1,8 @@
+import { useAuth } from "@/features/auth/auth.context";
+import { api } from "@/shared/utils/axios";
 import { createContext, useContext, useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { io } from "socket.io-client";
-import { api } from "../../shared/utils/axios.js";
-import { useAuth } from "../auth/auth.context.jsx";
 
 const SocketContext = createContext(null);
 

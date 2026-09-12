@@ -1,4 +1,4 @@
-import { AuthProvider } from "../features/auth/auth.context.jsx";
+import { AuthProvider } from "@/features/auth/auth.context";
 
 const Providers = ({ children }) => {
   return <AuthProvider>{children}</AuthProvider>;

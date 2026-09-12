@@ -1,5 +1,5 @@
+import { api } from "@/shared/utils/axios";
 import { useEffect, useRef, useState } from "react";
-import { api } from "../../../shared/utils/axios.js";
 
 export const useMentions = ({ text, setText, currentUsername }) => {
   const [showMentions, setShowMentions] = useState(false);

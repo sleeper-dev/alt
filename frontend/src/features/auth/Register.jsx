@@ -1,6 +1,6 @@
-import { useNavigate } from "react-router";
-import { useAuth } from "./auth.context.jsx";
+import { useAuth } from "@/features/auth/auth.context";
 import { useState } from "react";
+import { useNavigate } from "react-router";
 
 export const Register = () => {
   const { register } = useAuth();

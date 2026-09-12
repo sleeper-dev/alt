@@ -1,6 +1,6 @@
-import { RouterProvider } from "react-router";
-import { router } from "./router.jsx";
+import { router } from "@/app/router";
 import { Toaster } from "react-hot-toast";
+import { RouterProvider } from "react-router";
 
 function App() {
   return (

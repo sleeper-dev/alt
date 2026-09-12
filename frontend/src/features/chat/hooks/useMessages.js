@@ -1,6 +1,6 @@
+import { useSocket } from "@/features/socket/SocketProvider";
+import { api } from "@/shared/utils/axios";
 import { useEffect, useRef, useState } from "react";
-import { api } from "../../../shared/utils/axios.js";
-import { useSocket } from "../../socket/SocketProvider.jsx";
 
 export const useMessages = (activeRoom) => {
   const { socket } = useSocket();

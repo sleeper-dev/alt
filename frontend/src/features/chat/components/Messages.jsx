@@ -1,11 +1,8 @@
+import { useAuth } from "@/features/auth/auth.context";
+import { useChat } from "@/features/chat/chat.context";
+import { useMessages } from "@/features/chat/hooks/useMessages";
+import { parseMentions, parseMessageContent } from "@/shared/utils/messages";
 import { useState } from "react";
-import {
-  parseMentions,
-  parseMessageContent,
-} from "../../../shared/utils/messages.js";
-import { useAuth } from "../../auth/auth.context.jsx";
-import { useChat } from "../chat.context.jsx";
-import { useMessages } from "../hooks/useMessages.js";
 
 export const Messages = ({ activeRoom }) => {
   const { typingUsers } = useChat();

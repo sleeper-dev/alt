@@ -1,4 +1,4 @@
-import { api } from "../../shared/utils/axios.js";
+import { api } from "@/shared/utils/axios";
 
 export const getRooms = async () => {
   const { data } = await api.get("/rooms");

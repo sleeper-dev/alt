@@ -1,5 +1,5 @@
+import { useSocket } from "@/features/socket/SocketProvider";
 import { useEffect } from "react";
-import { useSocket } from "../../socket/SocketProvider.jsx";
 
 export const useUserActivity = () => {
   const { socket } = useSocket();

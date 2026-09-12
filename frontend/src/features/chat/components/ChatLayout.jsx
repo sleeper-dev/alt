@@ -1,9 +1,9 @@
+import { useChat } from "@/features/chat/chat.context.jsx";
+import { ChatWindow } from "@/features/chat/components/ChatWindow.jsx";
+import { CreateRoomModal } from "@/features/chat/components/CreateRoomModal.jsx";
+import { Sidebar } from "@/features/chat/components/Sidebar.jsx";
+import { useUserActivity } from "@/features/chat/hooks/useUserActivity";
 import { useState } from "react";
-import { useChat } from "../chat.context.jsx";
-import { ChatWindow } from "./ChatWindow.jsx";
-import { CreateRoomModal } from "./CreateRoomModal.jsx";
-import { Sidebar } from "./Sidebar.jsx";
-import { useUserActivity } from "../hooks/useUserActivity.js";
 
 export const ChatLayout = () => {
   const chat = useChat();

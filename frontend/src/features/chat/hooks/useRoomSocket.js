@@ -1,5 +1,5 @@
+import { useSocket } from "@/features/socket/SocketProvider";
 import { useEffect, useRef } from "react";
-import { useSocket } from "../../socket/SocketProvider.jsx";
 
 export const useRoomSocket = ({ rooms, setRooms, setActiveRoom }) => {
   const { socket } = useSocket();

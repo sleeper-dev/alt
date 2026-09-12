@@ -1,6 +1,6 @@
-import { useSocket } from "../../socket/SocketProvider.jsx";
-import { MessageInput } from "./MessageInput.jsx";
-import { Messages } from "./Messages.jsx";
+import { MessageInput } from "@/features/chat/components/MessageInput";
+import { Messages } from "@/features/chat/components/Messages";
+import { useSocket } from "@/features/socket/SocketProvider";
 
 export const ChatWindow = ({ activeRoom, onOpenSidebar }) => {
   const { roomUsers } = useSocket();

@@ -1,7 +1,7 @@
+import { useAuth } from "@/features/auth/auth.context";
+import { useMentions } from "@/features/chat/hooks/useMentions";
+import { useSocket } from "@/features/socket/SocketProvider";
 import { useEffect, useRef, useState } from "react";
-import { useMentions } from "../hooks/useMentions.js";
-import { useAuth } from "../../auth/auth.context.jsx";
-import { useSocket } from "../../socket/SocketProvider.jsx";
 
 export const MessageInput = ({ activeRoom }) => {
   const { socket } = useSocket();

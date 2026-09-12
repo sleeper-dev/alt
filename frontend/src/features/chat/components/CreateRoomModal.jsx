@@ -1,5 +1,5 @@
-import { Modal } from "../../../shared/components/Modal.jsx";
-import { useChat } from "../chat.context.jsx";
+import { useChat } from "@/features/chat/chat.context";
+import { Modal } from "@/shared/components/Modal";
 
 export const CreateRoomModal = () => {
   const chat = useChat();

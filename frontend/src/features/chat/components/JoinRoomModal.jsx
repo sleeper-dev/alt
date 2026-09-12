@@ -1,6 +1,6 @@
+import { useChat } from "@/features/chat/chat.context";
+import { Modal } from "@/shared/components/Modal";
 import { useState } from "react";
-import { useChat } from "../chat.context.jsx";
-import { Modal } from "../../../shared/components/Modal.jsx";
 
 export const JoinRoomModal = ({
   onCloseMobile,

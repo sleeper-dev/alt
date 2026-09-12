@@ -1,10 +1,9 @@
+import { useRoomSocket } from "@/features/chat/hooks/useRoomSocket";
+import { useTyping } from "@/features/chat/hooks/useTyping";
+import { createRoom, getRooms } from "@/features/rooms/rooms.api";
+import { useSocket } from "@/features/socket/SocketProvider";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
-
-import { createRoom, getRooms } from "../../rooms/rooms.api.js";
-import { useSocket } from "../../socket/SocketProvider.jsx";
-import { useRoomSocket } from "./useRoomSocket.js";
-import { useTyping } from "./useTyping.js";
 
 export const useChatState = () => {
   const { socket } = useSocket();
