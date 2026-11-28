@@ -5,6 +5,7 @@ export default {
   name: "random",
   description: "Join a random public room",
   usage: "/random",
+  requiresRoom: false,
 
   async execute({ socket, io }) {
     const rooms = await Room.find({

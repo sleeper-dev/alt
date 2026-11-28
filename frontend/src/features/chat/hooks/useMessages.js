@@ -14,11 +14,17 @@ export const useMessages = (activeRoom) => {
   const loadingOlderRef = useRef(false);
 
   useEffect(() => {
-    if (!activeRoom || !socket) return;
+    if (!socket) return;
 
     let cancelled = false;
 
     const fetchMessages = async () => {
+      if (!activeRoom) {
+        setMessages([]);
+        setHasMore(false);
+        return;
+      }
+
       try {
         const { data } = await api.get(`/messages/${activeRoom.name}`, {
           params: {
@@ -35,30 +41,40 @@ export const useMessages = (activeRoom) => {
       }
     };
 
-    fetchMessages();
-
     const handleNewMessage = (msg) => {
-      if (msg.roomName !== activeRoom.name) return;
+      if (!activeRoom || msg.roomName !== activeRoom.name) return;
 
       setMessages((prev) => [...prev, msg]);
     };
 
     const handleSystemMessage = (msg) => {
-      if (msg.roomName && msg.roomName !== activeRoom.name) {
+      if (!msg.roomName) {
+        setMessages((prev) => [
+          ...prev,
+          {
+            ...msg,
+            _id: `sys-${Date.now()}-${Math.random()}`,
+          },
+        ]);
+
         return;
       }
+
+      if (!activeRoom || msg.roomName !== activeRoom.name) return;
 
       setMessages((prev) => [
         ...prev,
         {
           ...msg,
-          _id: `sys-${Date.now()}`,
+          _id: `sys-${Date.now()}-${Math.random()}`,
         },
       ]);
     };
 
     socket.on("message:new", handleNewMessage);
     socket.on("system:message", handleSystemMessage);
+
+    fetchMessages();
 
     return () => {
       cancelled = true;

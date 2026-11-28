@@ -92,21 +92,8 @@ export const ChatWindow = ({ activeRoom, onOpenSidebar }) => {
         </div>
       </div>
 
-      {!activeRoom ? (
-        <div className="flex flex-1 items-center justify-center p-6 text-center font-mono">
-          <div>
-            <p className="mb-2 text-lg font-bold">Join a room</p>
-            <p className="text-sm text-black/70">
-              Select an existing room or create your own.
-            </p>
-          </div>
-        </div>
-      ) : (
-        <>
-          <Messages activeRoom={activeRoom} />
-          <MessageInput activeRoom={activeRoom} />
-        </>
-      )}
+      <Messages activeRoom={activeRoom} />
+      <MessageInput activeRoom={activeRoom} />
     </div>
   );
 };

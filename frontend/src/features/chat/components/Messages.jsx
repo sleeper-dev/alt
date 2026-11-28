@@ -29,20 +29,6 @@ export const Messages = ({ activeRoom }) => {
 
   const usersTyping = typingUsers?.[activeRoom?.name] || [];
 
-  if (!activeRoom) {
-    return (
-      <div className="flex flex-1 items-center justify-center p-6 text-center font-mono">
-        <div>
-          <p className="mb-2 text-lg font-bold">Join a room</p>
-
-          <p className="text-sm text-black/70">
-            Select an existing room or create your own.
-          </p>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-y-auto p-3 text-sm sm:p-6">
       {loadingOlder && (
@@ -51,7 +37,7 @@ export const Messages = ({ activeRoom }) => {
         </div>
       )}
 
-      {!hasMore && messages.length > 0 && (
+      {!!activeRoom && !hasMore && messages.length > 0 && (
         <div className="mb-4 text-center font-mono text-xs text-black/40">
           Beginning of conversation
         </div>
@@ -75,7 +61,7 @@ export const Messages = ({ activeRoom }) => {
 
           const isOwner =
             msg.sender?._id &&
-            activeRoom.ownerId &&
+            activeRoom?.ownerId &&
             msg.sender._id === activeRoom.ownerId;
 
           const isMentioningMe =

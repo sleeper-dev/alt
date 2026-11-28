@@ -7,6 +7,7 @@ export default {
   description: "Shows user online status",
   usage: "/whois @username",
   roles: [],
+  requiresRoom: false,
 
   async execute({ socket, args }) {
     const username = args[0]?.replace(/^@/, "").trim();

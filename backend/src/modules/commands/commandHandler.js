@@ -16,20 +16,26 @@ export const handleCommand = async ({ socket, io, rawCommand }) => {
       return socket.emit("command:error", "Unknown command");
     }
 
-    const roomName = socket.currentRoom;
+    const requiresRoom = command.requiresRoom !== false;
 
-    if (!roomName) {
-      return socket.emit("command:error", "You are not in a room");
-    }
+    let room = null;
 
-    const room = await Room.findOne({ name: roomName });
+    if (requiresRoom) {
+      const roomName = socket.currentRoom;
 
-    if (!room) {
-      return socket.emit("command:error", "Room not found");
+      if (!roomName) {
+        return socket.emit("command:error", "You are not in a room");
+      }
+
+      room = await Room.findOne({ name: roomName });
+
+      if (!room) {
+        return socket.emit("command:error", "Room not found");
+      }
     }
 
     if (command.roles?.includes("owner")) {
-      if (!room.ownerId.equals(socket.user._id)) {
+      if (!room || !room.ownerId.equals(socket.user._id)) {
         return socket.emit("command:error", "Not authorized");
       }
     }

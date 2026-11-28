@@ -58,7 +58,7 @@ export const MessageInput = ({ activeRoom }) => {
   };
 
   const sendMessage = () => {
-    if (!socket || !activeRoom) return;
+    if (!socket) return;
 
     const content = text.replace(/\r\n/g, "\n");
 
@@ -69,13 +69,15 @@ export const MessageInput = ({ activeRoom }) => {
         command: content,
       });
     } else {
+      if (!activeRoom) return;
+
       socket.emit("message:send", {
         roomName: activeRoom.name,
         content,
       });
     }
 
-    if (isTypingRef.current) {
+    if (isTypingRef.current && activeRoom) {
       socket.emit("typing:stop", {
         roomName: activeRoom.name,
       });
@@ -162,7 +164,11 @@ export const MessageInput = ({ activeRoom }) => {
           value={text}
           onChange={handleChange}
           onKeyDown={handleKeyDown}
-          placeholder="Type your message..."
+          placeholder={
+            activeRoom
+              ? "Type your message..."
+              : "Enter a command (e.g. /help)..."
+          }
           rows={1}
           className="max-h-48 min-h-11 min-w-0 flex-1 resize-none overflow-y-auto border-2 border-black/90 bg-transparent px-3 py-2 font-mono text-sm leading-5 focus:outline-none"
         />
@@ -175,7 +181,7 @@ export const MessageInput = ({ activeRoom }) => {
         </button>
       </div>
 
-      {activeRoom.slowMode > 0 && (
+      {activeRoom?.slowMode > 0 && (
         <div className="mt-2 font-mono text-[10px] wrap-break-word text-black/50 sm:text-[11px]">
           Slow mode: {activeRoom.slowMode}s
         </div>
